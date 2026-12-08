@@ -1,0 +1,11 @@
+node_modules/
+.expo/
+dist/
+build/
+.env
+.env.*
+!.env.example
+CLAUDE.local.md
+.claude/settings.local.json
+.DS_Store
+supabase/.temp/

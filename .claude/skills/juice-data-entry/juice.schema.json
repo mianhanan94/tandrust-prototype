@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Juice health info",
+  "type": "object",
+  "required": [
+    "name",
+    "serving_ml",
+    "nutrition_per_100ml",
+    "organ_benefits",
+    "health_score",
+    "allergens",
+    "source",
+    "disclaimer"
+  ],
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "serving_ml": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "ingredients": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "nutrition_per_100ml": {
+      "type": "object",
+      "required": [
+        "calories_kcal",
+        "sugar_g",
+        "added_sugar_g",
+        "carbs_g",
+        "protein_g",
+        "fat_g",
+        "fiber_g"
+      ],
+      "properties": {
+        "calories_kcal": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "sugar_g": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Total sugar in grams: natural sugar from fruit and milk plus any added sugar."
+        },
+        "carbs_g": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "protein_g": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "fat_g": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "fiber_g": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "key_nutrients": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "amount",
+              "unit"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "amount": {
+                "type": "number"
+              },
+              "unit": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "added_sugar_g": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Added sugar only (table sugar, honey, syrup). Part of sugar_g, never more than it."
+        }
+      }
+    },
+    "organ_benefits": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "required": [
+          "organ",
+          "line"
+        ],
+        "properties": {
+          "organ": {
+            "enum": [
+              "heart",
+              "liver",
+              "kidney",
+              "skin",
+              "eyes",
+              "digestion",
+              "immunity",
+              "bones",
+              "brain",
+              "muscles",
+              "hydration"
+            ]
+          },
+          "line": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "health_score": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "health_score_reason": {
+      "type": "string"
+    },
+    "allergens": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "added_sugar": {
+      "type": "boolean"
+    },
+    "sugar_note": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "source": {
+      "type": "string"
+    },
+    "disclaimer": {
+      "type": "string"
+    }
+  }
+}

@@ -1,0 +1,234 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Customization for one juice",
+  "type": "object",
+  "required": [
+    "juice_name",
+    "sizes",
+    "groups",
+    "ticket_line_example"
+  ],
+  "properties": {
+    "juice_name": {
+      "type": "string"
+    },
+    "sizes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "serving_ml",
+          "price_pkr",
+          "scale"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "serving_ml": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "price_pkr": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "scale": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "is_default": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "type",
+          "min",
+          "max",
+          "options"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "single",
+              "multi",
+              "quantity"
+            ]
+          },
+          "min": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "max": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "options": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "name",
+                "price_delta_pkr",
+                "nutrition_delta",
+                "scales_with_size",
+                "allergens",
+                "source"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "price_delta_pkr": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "is_default": {
+                  "type": "boolean"
+                },
+                "default_qty": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "min_qty": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "max_qty": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "included_qty": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "available": {
+                  "type": "boolean"
+                },
+                "scales_with_size": {
+                  "type": "boolean"
+                },
+                "nutrition_delta": {
+                  "type": "object",
+                  "properties": {
+                    "calories_kcal": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "sugar_g": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "description": "Total sugar in grams: natural sugar from fruit and milk plus any added sugar."
+                    },
+                    "carbs_g": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "protein_g": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "fat_g": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "fiber_g": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "added_sugar_g": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "description": "Added sugar only (table sugar, honey, syrup). Part of sugar_g, never more than it."
+                    }
+                  }
+                },
+                "allergens": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "not_vegan": {
+                  "type": "boolean"
+                },
+                "source": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "presets": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "selections"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "selections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "group",
+                "option",
+                "qty"
+              ],
+              "properties": {
+                "group": {
+                  "type": "string"
+                },
+                "option": {
+                  "type": "string"
+                },
+                "qty": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "ticket_line_example": {
+      "type": "string"
+    }
+  }
+}
