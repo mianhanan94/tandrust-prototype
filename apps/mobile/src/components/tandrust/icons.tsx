@@ -1,6 +1,8 @@
 import type { ColorValue } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
+import { C } from '@/theme';
+
 // Line icons from the HTML prototype (24x24, 1.5 stroke).
 const PATHS = {
   home: 'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
@@ -42,8 +44,8 @@ export function Icon({ name, size = 24, color }: { name: IconName; size?: number
 export function Glass({ color, size = 80 }: { color: string; size?: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 100 100">
-      <Path d="M58 4l-5 38" stroke="#2A1218" strokeWidth={3} strokeLinecap="round" />
-      <Path d="M28 18h44l-6 68a6 6 0 0 1-6 5H40a6 6 0 0 1-6-5z" fill="#fff" opacity={0.6} />
+      <Path d="M58 4l-5 38" stroke={C.ink} strokeWidth={3} strokeLinecap="round" />
+      <Path d="M28 18h44l-6 68a6 6 0 0 1-6 5H40a6 6 0 0 1-6-5z" fill={C.card} opacity={0.6} />
       <Path d="M31 38h38l-3.4 48a6 6 0 0 1-6 5H40.4a6 6 0 0 1-6-5z" fill={color} />
     </Svg>
   );

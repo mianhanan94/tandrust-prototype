@@ -13,6 +13,11 @@ export const C = {
   greenTagText: '#07694E',
   greyTagBg: '#EEEEEE',
   greyTagText: '#555555',
+  /** dimmed background behind bottom sheets */
+  scrim: '#00000077',
+  /** rating stars */
+  star: '#F5A400',
+  starOff: '#C9A9B0',
 } as const;
 
 // Font family names registered in src/app/_layout.tsx.

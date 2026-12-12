@@ -1,6 +1,6 @@
 import { StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 
-import { C, F } from '@/constants/tandrust';
+import { C, F } from '@/theme';
 
 /** Labelled text input with an optional error line (prototype .field). */
 export function Field({ label, error, style, ...input }: TextInputProps & { label: string; error?: string }) {

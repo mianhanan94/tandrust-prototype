@@ -12,7 +12,7 @@ import { useEffect } from 'react';
 
 import { LocationSheet } from '@/components/tandrust/location-header';
 import { Toast } from '@/components/tandrust/toast';
-import { C } from '@/constants/tandrust';
+import { C } from '@/theme';
 import { AppStateProvider } from '@/state/app-state';
 
 SplashScreen.preventAutoHideAsync();

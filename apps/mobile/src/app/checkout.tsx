@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Field } from '@/components/tandrust/field';
 import { Icon } from '@/components/tandrust/icons';
-import { C, F } from '@/constants/tandrust';
+import { C, F } from '@/theme';
 import { LOCATIONS, STORES, rs } from '@/data/tandrust';
 import { useAppState, type UnavailablePolicy } from '@/state/app-state';
 

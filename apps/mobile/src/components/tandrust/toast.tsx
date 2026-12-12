@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInUp, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { C, F } from '@/constants/tandrust';
+import { C, F } from '@/theme';
 import { useAppState } from '@/state/app-state';
 
 import { Icon } from './icons';

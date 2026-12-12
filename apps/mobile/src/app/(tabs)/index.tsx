@@ -14,7 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Glass, Icon } from '@/components/tandrust/icons';
 import { LocationHeader } from '@/components/tandrust/location-header';
 import { ViewCartBar } from '@/components/tandrust/view-cart-bar';
-import { C, F } from '@/constants/tandrust';
+import { C, F } from '@/theme';
 import {
   GOALS,
   JUICES,
@@ -96,7 +96,7 @@ export default function HomeScreen() {
                   <Text style={styles.promoTitle}>Fresh pressed,{'\n'}at your door</Text>
                   <Text style={styles.promoSub}>Pay cash on delivery</Text>
                 </View>
-                <Glass color="#fff" size={64} />
+                <Glass color={C.onPrimary} size={64} />
               </View>
               <View style={[styles.promo, { width: slideW, backgroundColor: C.accent }]}>
                 <View style={{ flexShrink: 1 }}>
@@ -107,7 +107,7 @@ export default function HomeScreen() {
                     <Text style={[styles.chipText, { color: C.accent }]}>Try it</Text>
                   </Pressable>
                 </View>
-                <Glass color="#fff" size={64} />
+                <Glass color={C.onPrimary} size={64} />
               </View>
             </ScrollView>
 
@@ -207,8 +207,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  promoTitle: { fontFamily: F.head, fontSize: 18, lineHeight: 22, color: '#fff' },
-  promoSub: { fontFamily: F.body, fontSize: 12, color: '#fff', marginTop: 4 },
+  promoTitle: { fontFamily: F.head, fontSize: 18, lineHeight: 22, color: C.onPrimary },
+  promoSub: { fontFamily: F.body, fontSize: 12, color: C.onPrimary, marginTop: 4 },
   tryIt: { marginTop: 6, minHeight: 36, alignSelf: 'flex-start' },
   chip: {
     minHeight: 40,

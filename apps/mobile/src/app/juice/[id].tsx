@@ -8,7 +8,7 @@ import { CustomizeSheet } from '@/components/tandrust/customize-sheet';
 import { CartButton } from '@/components/tandrust/location-header';
 import { EmptyState, ErrorState, SkeletonRows } from '@/components/tandrust/query-states';
 import { Tag } from '@/components/tandrust/store-tags';
-import { C, F } from '@/constants/tandrust';
+import { C, F } from '@/theme';
 import { useJuice } from '@/data/juices';
 import { calc, defaultSelection, ticketLine, type Selection, type Totals } from '@/data/customize';
 import { DISCLAIMER, STORES, SUGAR_NOTE, rs, type Juice } from '@/data/tandrust';

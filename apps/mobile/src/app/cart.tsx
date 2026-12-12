@@ -3,7 +3,7 @@ import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/tandrust/icons';
-import { C, F } from '@/constants/tandrust';
+import { C, F } from '@/theme';
 import { byoLine } from '@/data/byo';
 import { JUICES, STORES, rs } from '@/data/tandrust';
 import { useAppState, type CartItem } from '@/state/app-state';

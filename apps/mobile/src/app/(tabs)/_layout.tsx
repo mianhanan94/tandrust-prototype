@@ -2,7 +2,7 @@ import { Redirect, Tabs } from 'expo-router';
 import type { ColorValue } from 'react-native';
 
 import { Icon, type IconName } from '@/components/tandrust/icons';
-import { C, F } from '@/constants/tandrust';
+import { C, F } from '@/theme';
 import { useAppState } from '@/state/app-state';
 
 function tabIcon(name: IconName) {

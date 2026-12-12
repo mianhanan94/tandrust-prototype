@@ -1,7 +1,7 @@
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { C, F } from '@/constants/tandrust';
+import { C, F } from '@/theme';
 import {
   EXTRAS,
   SIZES,
@@ -193,7 +193,7 @@ function Opt({
 }
 
 const styles = StyleSheet.create({
-  overlay: { flex: 1, backgroundColor: '#00000077', justifyContent: 'flex-end' },
+  overlay: { flex: 1, backgroundColor: C.scrim, justifyContent: 'flex-end' },
   sheet: {
     backgroundColor: C.bg,
     maxHeight: '88%',

@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { C, F } from '@/constants/tandrust';
+import { C, F } from '@/theme';
 
 import { Glass } from './icons';
 

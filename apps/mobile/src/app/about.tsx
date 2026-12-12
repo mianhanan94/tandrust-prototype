@@ -3,7 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/tandrust/icons';
-import { C, F } from '@/constants/tandrust';
+import { C, F } from '@/theme';
 import { DISCLAIMER } from '@/data/tandrust';
 
 const goBack = () => (router.canGoBack() ? router.back() : router.replace('/account'));

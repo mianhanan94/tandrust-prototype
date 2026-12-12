@@ -7,7 +7,7 @@ import { CartButton } from '@/components/tandrust/location-header';
 import { EmptyState, ErrorState, SkeletonRows } from '@/components/tandrust/query-states';
 import { Tag } from '@/components/tandrust/store-tags';
 import { ViewCartBar } from '@/components/tandrust/view-cart-bar';
-import { C, F } from '@/constants/tandrust';
+import { C, F } from '@/theme';
 import { useStoreMenu } from '@/data/stores';
 import { rs, type Juice } from '@/data/tandrust';
 import { useAppState } from '@/state/app-state';

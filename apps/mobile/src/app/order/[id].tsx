@@ -5,15 +5,13 @@ import Svg, { Path } from 'react-native-svg';
 
 import { Glass, Icon } from '@/components/tandrust/icons';
 import { EmptyState } from '@/components/tandrust/query-states';
-import { C, F } from '@/constants/tandrust';
+import { C, F } from '@/theme';
 import { DELIVERED, STAGES } from '@/data/orders';
 import { STORES, rs } from '@/data/tandrust';
 import { useAppState, type UnavailablePolicy } from '@/state/app-state';
 
 const PAD = 18;
 const STAR = 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z';
-const STAR_ON = '#F5A400';
-const STAR_OFF = '#C9A9B0';
 
 const POLICY_TEXT: Record<UnavailablePolicy, string> = {
   substitute: 'Substitute with the closest match',
@@ -158,8 +156,8 @@ export default function TrackScreen() {
                     <Svg width={30} height={30} viewBox="0 0 24 24">
                       <Path
                         d={STAR}
-                        fill={on ? STAR_ON : 'none'}
-                        stroke={on ? STAR_ON : STAR_OFF}
+                        fill={on ? C.star : 'none'}
+                        stroke={on ? C.star : C.starOff}
                         strokeWidth={1.5}
                         strokeLinejoin="round"
                       />

@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/tandrust/icons';
-import { C, F } from '@/constants/tandrust';
+import { C, F } from '@/theme';
 import { useAppState } from '@/state/app-state';
 
 // First-launch screen (prototype "perm"). Sample only: "Allow" pretends GPS found

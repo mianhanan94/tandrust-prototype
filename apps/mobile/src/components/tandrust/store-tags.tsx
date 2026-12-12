@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { C, F } from '@/constants/tandrust';
+import { C, F } from '@/theme';
 
 type Tone = 'green' | 'pink' | 'grey';
 

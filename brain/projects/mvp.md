@@ -25,7 +25,8 @@ Nothing built yet. Brain, skills, evals and briefs are set up. Next: run brief 0
 - Parity review vs prototype/index.html (2026-12-13): all 13 screens, 4 sheets and 7 toasts present. Fixed in the review: saved addresses (Home, Office) in the location sheet when logged in, an app-wide toast (src/components/tandrust/toast.tsx) with all prototype messages, cart badge pop (skipped with reduced motion), cart secondary button colour. `expo export --platform ios` builds all routes.
 - Deliberate differences from the prototype: "About X km" wording, stores sorted by distance, "if unavailable" choice at checkout (D-025), name field on sign up, cancelled orders stay in history, reorder asks before replacing the cart, confirm before log out, Build your own blocked when its store does not deliver, "store uses this pin" (no riders in v1).
 - State is in memory only: a reload brings back the first-launch screen and empties cart, login and new orders.
-- Brief 001 gaps: no `typecheck`/`test` scripts, no test runner, no .env.example. `expo lint` has 1 error in the template file src/hooks/use-color-scheme.web.ts.
+- Brief 001 DONE (2026-12-13): scripts typecheck/lint/test (jest-expo, Jest 30, Testing Library 14; 42 tests on price, nutrition, radius, goals, build-your-own, reorder, data hooks, empty/error states); .env.example; README run steps; theme moved to src/theme; no hard-coded colours outside theme and sample data; Expo template files, images and 6 unused packages removed; app name/slug/scheme "Tandrust"/"tandrust", splash colour #FFF5F6. App icon and splash image are still Expo's placeholders.
+- expo-doctor (2026-12-13): 19/20 pass; 5 packages behind SDK 58 (expo-router 58.0.34 vs ~58.1.0, react-native-screens, expo, expo-status-bar, react-native patch). Fix with `npx expo install --fix` when the owner agrees.
 
 ## What we tried that did not work
 (none yet)

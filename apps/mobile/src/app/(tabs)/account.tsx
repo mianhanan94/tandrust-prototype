@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { GuestPrompt } from '@/components/tandrust/guest-prompt';
 import { Icon, type IconName } from '@/components/tandrust/icons';
 import { LocationHeader } from '@/components/tandrust/location-header';
-import { C, F } from '@/constants/tandrust';
+import { C, F } from '@/theme';
 import { useAppState } from '@/state/app-state';
 
 const PAD = 18;

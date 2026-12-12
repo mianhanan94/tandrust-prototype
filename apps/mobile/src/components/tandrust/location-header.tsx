@@ -10,7 +10,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { C, F } from '@/constants/tandrust';
+import { C, F } from '@/theme';
 import { LOCATIONS, STORES, type LocationKey } from '@/data/tandrust';
 import { useAppState } from '@/state/app-state';
 
@@ -240,8 +240,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  badgeText: { color: '#fff', fontFamily: F.bodyBold, fontSize: 11 },
-  overlay: { flex: 1, backgroundColor: '#00000077', justifyContent: 'flex-end' },
+  badgeText: { color: C.onPrimary, fontFamily: F.bodyBold, fontSize: 11 },
+  overlay: { flex: 1, backgroundColor: C.scrim, justifyContent: 'flex-end' },
   sheet: {
     backgroundColor: C.bg,
     maxHeight: '88%',

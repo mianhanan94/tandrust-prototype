@@ -6,7 +6,7 @@ import { GuestPrompt } from '@/components/tandrust/guest-prompt';
 import { LocationHeader } from '@/components/tandrust/location-header';
 import { EmptyState } from '@/components/tandrust/query-states';
 import { Tag } from '@/components/tandrust/store-tags';
-import { C, F } from '@/constants/tandrust';
+import { C, F } from '@/theme';
 import { DELIVERED, STAGES, reorderLines } from '@/data/orders';
 import { STORES, rs } from '@/data/tandrust';
 import { useAppState, type Order } from '@/state/app-state';

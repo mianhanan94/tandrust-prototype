@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { C, F } from '@/constants/tandrust';
+import { C, F } from '@/theme';
 import { rs } from '@/data/tandrust';
 import { useAppState } from '@/state/app-state';
 

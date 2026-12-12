@@ -6,7 +6,7 @@ import Svg, { Path } from 'react-native-svg';
 
 import { Field } from '@/components/tandrust/field';
 import { Icon } from '@/components/tandrust/icons';
-import { C, F } from '@/constants/tandrust';
+import { C, F } from '@/theme';
 import { useAppState } from '@/state/app-state';
 
 const PAD = 18;
