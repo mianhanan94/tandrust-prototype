@@ -1,7 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import {
-  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -14,6 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Glass, Icon } from '@/components/tandrust/icons';
 import { LocationHeader } from '@/components/tandrust/location-header';
+import { ViewCartBar } from '@/components/tandrust/view-cart-bar';
 import { C, F } from '@/constants/tandrust';
 import {
   GOALS,
@@ -29,8 +29,6 @@ import { useAppState } from '@/state/app-state';
 
 const PAD = 18;
 const GAP = 12;
-
-const notYet = (what: string) => Alert.alert(what, 'This screen is not converted from the prototype yet.');
 
 export default function HomeScreen() {
   const { location, setLocationSheetOpen } = useAppState();
@@ -103,7 +101,9 @@ export default function HomeScreen() {
               <View style={[styles.promo, { width: slideW, backgroundColor: C.accent }]}>
                 <View style={{ flexShrink: 1 }}>
                   <Text style={styles.promoTitle}>Build your{'\n'}own juice</Text>
-                  <Pressable style={[styles.chip, styles.tryIt]} onPress={() => notYet('Build your own')}>
+                  <Pressable style={[styles.chip, styles.tryIt]} onPress={() => router.push('/build')}
+                    accessibilityRole="button"
+                    accessibilityLabel="Build your own juice. Try it">
                     <Text style={[styles.chipText, { color: C.accent }]}>Try it</Text>
                   </Pressable>
                 </View>
@@ -152,6 +152,7 @@ export default function HomeScreen() {
           </>
         )}
       </ScrollView>
+      <ViewCartBar />
     </SafeAreaView>
   );
 }
@@ -161,7 +162,7 @@ function JuiceCard({ juice: j, width }: { juice: Juice; width: number }) {
   const closed = store.status === 'closed';
   return (
     <Pressable
-      onPress={() => notYet(j.name)}
+      onPress={() => router.push({ pathname: '/juice/[id]', params: { id: String(j.id) } })}
       accessibilityRole="button"
       accessibilityLabel={`${j.name}, ${store.name}, ${rs(j.price)}, ${j.kcal} kcal`}
       style={({ pressed }) => [styles.card, { width, opacity: closed ? 0.55 : pressed ? 0.85 : 1 }]}>

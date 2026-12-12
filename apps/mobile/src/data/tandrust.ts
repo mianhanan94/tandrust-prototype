@@ -28,6 +28,17 @@ export type Juice = {
   /** natural sugar, g */
   naturalSugar: number;
   protein: number;
+  /** one-line menu description */
+  desc: string;
+  ingredients: string[];
+  allergens: string[];
+  /** countable ingredient the customer can change, e.g. "Bananas" */
+  unit: string;
+  /** units in the base recipe */
+  defaultUnits: number;
+  /** kcal and natural sugar (g) per extra unit */
+  unitKcal: number;
+  unitSugar: number;
   /** default added-sugar level (index into sugar options) */
   defaultSugar: number;
 };
@@ -47,15 +58,15 @@ export const STORES: Store[] = [
 ];
 
 export const JUICES: Juice[] = [
-  { id: 1, name: 'Banana Milk Shake', store: 'g1', price: 350, color: '#F5D76E', kcal: 390, naturalSugar: 40, protein: 10, defaultSugar: 2 },
-  { id: 2, name: 'Fresh Orange Juice', store: 'm1', price: 220, color: '#FF9F1C', kcal: 112, naturalSugar: 21, protein: 2, defaultSugar: 0 },
-  { id: 3, name: 'Green Detox', store: 'g1', price: 320, color: '#7BC67B', kcal: 95, naturalSugar: 14, protein: 2, defaultSugar: 0 },
-  { id: 4, name: 'Mango Shake', store: 'm1', price: 330, color: '#FFB627', kcal: 300, naturalSugar: 39, protein: 9, defaultSugar: 2 },
-  { id: 5, name: 'Watermelon Cooler', store: 'f1', price: 240, color: '#FF6B81', kcal: 92, naturalSugar: 18, protein: 2, defaultSugar: 0 },
-  { id: 6, name: 'Carrot Orange Blend', store: 'f1', price: 260, color: '#FF8C42', kcal: 105, naturalSugar: 16, protein: 2, defaultSugar: 0 },
-  { id: 7, name: 'Date and Almond Shake', store: 'g1', price: 420, color: '#A47551', kcal: 370, naturalSugar: 31, protein: 12, defaultSugar: 1 },
-  { id: 8, name: 'Pomegranate Fresh', store: 'f1', price: 380, color: '#C2185B', kcal: 134, naturalSugar: 31, protein: 0, defaultSugar: 0 },
-  { id: 9, name: 'Sugarcane Juice', store: 's4', price: 150, color: '#C6D870', kcal: 180, naturalSugar: 45, protein: 0, defaultSugar: 0 },
+  { id: 1, name: 'Banana Milk Shake', store: 'g1', price: 350, color: '#F5D76E', kcal: 390, naturalSugar: 40, protein: 10, desc: 'Fresh bananas blended with chilled milk.', ingredients: ['Bananas', 'Chilled milk', 'Sugar (optional)'], allergens: ['Milk'], unit: 'Bananas', defaultUnits: 2, unitKcal: 105, unitSugar: 14, defaultSugar: 2 },
+  { id: 2, name: 'Fresh Orange Juice', store: 'm1', price: 220, color: '#FF9F1C', kcal: 112, naturalSugar: 21, protein: 2, desc: 'Pressed to order. No water added.', ingredients: ['Oranges'], allergens: [], unit: 'Oranges', defaultUnits: 3, unitKcal: 37, unitSugar: 7, defaultSugar: 0 },
+  { id: 3, name: 'Green Detox', store: 'g1', price: 320, color: '#7BC67B', kcal: 95, naturalSugar: 14, protein: 2, desc: 'Apple, cucumber, spinach and mint.', ingredients: ['Apple', 'Cucumber', 'Spinach', 'Mint', 'Lemon'], allergens: [], unit: 'Apples', defaultUnits: 1, unitKcal: 60, unitSugar: 12, defaultSugar: 0 },
+  { id: 4, name: 'Mango Shake', store: 'm1', price: 330, color: '#FFB627', kcal: 300, naturalSugar: 39, protein: 9, desc: 'Thick shake from ripe mangoes.', ingredients: ['Mango', 'Milk', 'Sugar (optional)'], allergens: ['Milk'], unit: 'Mangoes', defaultUnits: 1, unitKcal: 120, unitSugar: 27, defaultSugar: 2 },
+  { id: 5, name: 'Watermelon Cooler', store: 'f1', price: 240, color: '#FF6B81', kcal: 92, naturalSugar: 18, protein: 2, desc: 'Light, chilled and refreshing.', ingredients: ['Watermelon', 'Mint', 'Lime'], allergens: [], unit: 'Cups of watermelon', defaultUnits: 2, unitKcal: 46, unitSugar: 9, defaultSugar: 0 },
+  { id: 6, name: 'Carrot Orange Blend', store: 'f1', price: 260, color: '#FF8C42', kcal: 105, naturalSugar: 16, protein: 2, desc: 'Sweet carrot with orange and a little ginger.', ingredients: ['Carrot', 'Orange', 'Ginger'], allergens: [], unit: 'Carrots', defaultUnits: 2, unitKcal: 25, unitSugar: 3, defaultSugar: 0 },
+  { id: 7, name: 'Date and Almond Shake', store: 'g1', price: 420, color: '#A47551', kcal: 370, naturalSugar: 31, protein: 12, desc: 'Dates, almonds and milk.', ingredients: ['Dates', 'Almonds', 'Milk'], allergens: ['Milk', 'Tree nuts'], unit: 'Dates', defaultUnits: 4, unitKcal: 23, unitSugar: 5, defaultSugar: 1 },
+  { id: 8, name: 'Pomegranate Fresh', store: 'f1', price: 380, color: '#C2185B', kcal: 134, naturalSugar: 31, protein: 0, desc: 'Pressed pomegranate, nothing else.', ingredients: ['Pomegranate'], allergens: [], unit: 'Pomegranates', defaultUnits: 2, unitKcal: 65, unitSugar: 15, defaultSugar: 0 },
+  { id: 9, name: 'Sugarcane Juice', store: 's4', price: 150, color: '#C6D870', kcal: 180, naturalSugar: 45, protein: 0, desc: 'Classic Lahori sugarcane.', ingredients: ['Sugarcane', 'Ginger', 'Lime'], allergens: [], unit: 'Ginger slices', defaultUnits: 1, unitKcal: 0, unitSugar: 0, defaultSugar: 0 },
 ];
 
 export const GOALS: { key: Goal; label: string }[] = [
@@ -81,3 +92,9 @@ export function matchesGoal(j: Juice, goal: Goal) {
   if (goal === 'cal') return j.kcal <= 120;
   return true;
 }
+
+export const DISCLAIMER =
+  'General nutrition information, not medical advice. Values are approximate and vary by recipe and serving size.';
+
+export const SUGAR_NOTE =
+  'Total sugar includes natural sugar from fruit and milk. Added sugar is only sugar or honey put in. No sugar means no added sugar.';

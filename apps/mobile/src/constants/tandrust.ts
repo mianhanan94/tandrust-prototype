@@ -11,6 +11,8 @@ export const C = {
   tint: '#FBE3E8',
   greenTagBg: '#DDF3EA',
   greenTagText: '#07694E',
+  greyTagBg: '#EEEEEE',
+  greyTagText: '#555555',
 } as const;
 
 // Font family names registered in src/app/_layout.tsx.

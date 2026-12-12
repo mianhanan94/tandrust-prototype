@@ -1,16 +1,17 @@
+import { router } from 'expo-router';
 import { type ReactNode } from 'react';
 import { Alert, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { C, F } from '@/constants/tandrust';
-import { LOCATIONS, type LocationKey } from '@/data/tandrust';
+import { LOCATIONS, STORES, type LocationKey } from '@/data/tandrust';
 import { useAppState } from '@/state/app-state';
 
 import { Icon } from './icons';
 
 // "Deliver to" row + cart button shown at the top of the tab screens.
 export function LocationHeader({ children }: { children?: ReactNode }) {
-  const { location, cartCount, setLocationSheetOpen } = useAppState();
+  const { location, setLocationSheetOpen } = useAppState();
 
   return (
     <View style={styles.wrap}>
@@ -28,32 +29,73 @@ export function LocationHeader({ children }: { children?: ReactNode }) {
             </Text>
           </View>
         </Pressable>
-        <Pressable
-          style={styles.round}
-          accessibilityRole="button"
-          accessibilityLabel={`Cart, ${cartCount} items`}
-          onPress={() => Alert.alert('Cart', 'The cart screen is not converted yet.')}>
-          <Icon name="bag" color={C.ink} />
-          {cartCount > 0 && (
-            <View style={styles.badge}>
-              <Text style={styles.badgeText}>{cartCount}</Text>
-            </View>
-          )}
-        </Pressable>
+        <CartButton />
       </View>
       {children}
     </View>
   );
 }
 
+// Round bag button with the item count. Used in headers on several screens.
+export function CartButton() {
+  const { cartCount } = useAppState();
+  return (
+    <Pressable
+      style={styles.round}
+      accessibilityRole="button"
+      accessibilityLabel={`Cart, ${cartCount} items`}
+      onPress={() => router.push('/cart')}>
+      <Icon name="bag" color={C.ink} />
+      {cartCount > 0 && (
+        <View style={styles.badge}>
+          <Text style={styles.badgeText}>{cartCount}</Text>
+        </View>
+      )}
+    </Pressable>
+  );
+}
+
 // Rendered once in the root layout so every tab shares the same sheet.
 export function LocationSheet() {
-  const { location, setLocation, locationSheetOpen: visible, setLocationSheetOpen } = useAppState();
+  const {
+    location,
+    setLocation,
+    setLocationChosen,
+    locationSheetOpen: visible,
+    setLocationSheetOpen,
+    cartStoreId,
+    setCartLines,
+  } = useAppState();
   const insets = useSafeAreaInsets();
   const onClose = () => setLocationSheetOpen(false);
-  const pick = (k: LocationKey) => {
+  const apply = (k: LocationKey) => {
     setLocation(k);
+    setLocationChosen(true);
     onClose();
+  };
+  const pick = (k: LocationKey) => {
+    if (k === location) return apply(k);
+    const store = STORES.find((s) => s.id === cartStoreId);
+    // The cart's store must deliver to the new address, or the cart has to go (prototype locConfirmSheet).
+    if (store && LOCATIONS[k].distance[store.id] > store.radius) {
+      Alert.alert(
+        'Change location?',
+        `${store.name} does not deliver to ${LOCATIONS[k].name}. Your cart will be cleared.`,
+        [
+          { text: 'Keep my location', style: 'cancel' },
+          {
+            text: 'Change and clear cart',
+            style: 'destructive',
+            onPress: () => {
+              setCartLines([]);
+              apply(k);
+            },
+          },
+        ],
+      );
+      return;
+    }
+    apply(k);
   };
 
   return (

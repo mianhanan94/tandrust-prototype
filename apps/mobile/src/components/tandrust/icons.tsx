@@ -12,6 +12,14 @@ const PATHS = {
   store: 'M4 9l1-5h14l1 5M4 9h16v11H4zM9 20v-6h6v6',
   check: 'M5 12l5 5 9-10',
   close: 'M6 6l12 12M18 6L6 18',
+  back: 'M15 5l-7 7 7 7',
+  chev: 'M9 5l7 7-7 7',
+  phone: 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z',
+  help: 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01',
+  logout: 'M10 4H5v16h5M15 8l4 4-4 4M19 12H9',
+  trash: 'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13',
+  leaf: 'M5 19C5 9 11 4 20 4c0 9-5 15-15 15zM5 19c3-5 6-8 10-10',
+  clock: 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 7v5l3 2',
 } as const;
 
 export type IconName = keyof typeof PATHS;

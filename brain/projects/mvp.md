@@ -15,5 +15,15 @@ Organ-based goals, "my usual" favorites, online payments, rider app, Urdu langua
 ## Status (2026-12-06)
 Nothing built yet. Brain, skills, evals and briefs are set up. Next: run brief 001.
 
+## Status (2026-12-10)
+- apps/mobile runs in Expo Go (SDK 58). Converted from the prototype with sample data only (no Supabase yet, owner's call 2026-12-10): Home, Stores list, Store menu (`/store/[id]`), Juice detail (`/juice/[id]`) with the Customize sheet (sugar, unit stepper, size, add-ons, live price and nutrition, add to a one-store cart kept on the device), Cart (`/cart`: quantity, remove, subtotal + delivery fee, minimum-order check; "View cart" bar on Home, Stores and Store menu), Login (`/login`, sample email + password, opened from Checkout as a guest), Checkout (`/checkout`: address, Pakistani mobile check, COD, "if something is unavailable" choice per D-025 (not in the HTML prototype), note; Place order saves a sample order in app state, clears the cart and opens tracking), Order tracking (`/order/[id]`: status card, progress bar, timeline, order lines, cancel while "placed", demo next-stage button, auto-advance every 6 s up to "Out for delivery" standing in for Realtime, 5-star rating after delivery; cancel marks the order cancelled instead of deleting it like the prototype). Preview math is in src/data/customize.ts (prototype rules, not the brief 008 engine).
+- Routes: root Stack in src/app/_layout.tsx, tabs in src/app/(tabs)/. Screens read data through hooks in src/data/stores.ts so Supabase can replace the sample data later.
+- Orders tab (2026-12-13): guest prompt, "In progress" cards, full history with status tags (cancelled/delivered/in progress), tap to track, Reorder at current prices (asks before replacing a non-empty cart; says what changed, brief 006).
+- Account tab (2026-12-13): guest prompt; profile, Saved addresses (opens location sheet), Contact support (stub until the owners give a number, D-030), About (stub), Log out with confirm (cart kept).
+- Build your own (2026-12-13, `/build`): 3 steps Base, Fruits (1 to 3), Boost; live price and kcal; sample template at Green Glass Juices (g1) as in the prototype; blocked with a note if that store does not deliver to the location or is closed. Cart items are now a union: `menu` (juice + selection) or `custom` (blend). Ticket line "Custom juice: ...".
+- Location permission (`/location`, first launch: tabs redirect there until a location is chosen; Allow = sample Gulberg III, no expo-location yet), About (`/about`), "Change location?" confirm in the location sheet (clears the cart when its store does not deliver to the new area). 2026-12-13: all 13 prototype screens converted.
+- State is in memory only: a reload brings back the first-launch screen and empties cart, login and new orders.
+- Brief 001 gaps: no `typecheck`/`test` scripts, no test runner, no .env.example. `expo lint` has 1 error in the template file src/hooks/use-color-scheme.web.ts.
+
 ## What we tried that did not work
 (none yet)
