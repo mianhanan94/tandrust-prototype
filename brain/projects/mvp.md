@@ -28,6 +28,9 @@ Nothing built yet. Brain, skills, evals and briefs are set up. Next: run brief 0
 - Brief 001 DONE (2026-12-13): scripts typecheck/lint/test (jest-expo, Jest 30, Testing Library 14; 42 tests on price, nutrition, radius, goals, build-your-own, reorder, data hooks, empty/error states); .env.example; README run steps; theme moved to src/theme; no hard-coded colours outside theme and sample data; Expo template files, images and 6 unused packages removed; app name/slug/scheme "Tandrust"/"tandrust", splash colour #FFF5F6. App icon and splash image are still Expo's placeholders.
 - Checks repeated on 2026-12-13 at `5142dba` after SDK package alignment. Expo Doctor passed 20/20, typecheck and lint passed, and all 42 Jest tests passed.
 
+## Recipe and cost clarity (2026-12-13)
+Second review done the same day: per-size recipe maths (ticket and numbers agree), size/ml/allergens and delivery + minimum on the juice screen, goal badges on Home cards, Edit choices in the cart. Details and open owner questions: brain/inbox.md ("Second review"). 78 tests.
+
 ## App review findings (2026-12-13)
 Moved to brain/inbox.md ("App review findings"). Five of six fixed the same day; the minimum-order point is open.
 

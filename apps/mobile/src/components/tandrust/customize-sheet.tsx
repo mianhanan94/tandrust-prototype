@@ -6,8 +6,13 @@ import {
   EXTRAS,
   SIZES,
   SUGAR_LEVELS,
+  PRICE_PER_UNIT,
   calc,
+  changeSize,
   defaultSelection,
+  defaultUnits,
+  formatTsp,
+  sugarTsp,
   ticketLine,
   unitBounds,
   type ExtraId,
@@ -26,13 +31,25 @@ type Props = {
   onReset: () => void;
   onClose: () => void;
   onAdd: () => void;
+  /** Main button text; "Add to cart" on the juice screen, "Save changes" when editing a cart line. */
+  actionLabel?: string;
 };
 
 // Bottom sheet opened from the juice detail screen (prototype custSheet).
-export function CustomizeSheet({ juice: j, visible, selection: sel, onChange, onReset, onClose, onAdd }: Props) {
+export function CustomizeSheet({
+  juice: j,
+  visible,
+  selection: sel,
+  onChange,
+  onReset,
+  onClose,
+  onAdd,
+  actionLabel = 'Add to cart',
+}: Props) {
   const insets = useSafeAreaInsets();
   const n = calc(j, sel);
-  const { min, max } = unitBounds(j);
+  const { min, max } = unitBounds(j, sel.size);
+  const included = defaultUnits(j, sel.size);
   const set = (patch: Partial<Selection>) => onChange({ ...sel, ...patch });
   const d = defaultSelection(j);
   const changed =
@@ -71,16 +88,20 @@ export function CustomizeSheet({ juice: j, visible, selection: sel, onChange, on
           <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 8 }}>
             <Text style={styles.h3}>Added sugar</Text>
             <View style={styles.optRow}>
-              {SUGAR_LEVELS.map((g, i) => (
-                <Opt
-                  key={g.name}
-                  label={g.name}
-                  sub={g.tsp}
-                  on={sel.sugar === i}
-                  onPress={() => set({ sugar: i })}
-                  a11y={`${g.name}, ${g.tsp} added sugar`}
-                />
-              ))}
+              {SUGAR_LEVELS.map((g, i) => {
+                // Teaspoons for the chosen size, the same number the store sees on the ticket.
+                const tsp = formatTsp(sugarTsp(i, sel.size));
+                return (
+                  <Opt
+                    key={g.name}
+                    label={g.name}
+                    sub={tsp}
+                    on={sel.sugar === i}
+                    onPress={() => set({ sugar: i })}
+                    a11y={`${g.name}, ${tsp} of table sugar`}
+                  />
+                );
+              })}
             </View>
 
             <Text style={[styles.disc, { marginTop: 6 }]}>
@@ -93,7 +114,7 @@ export function CustomizeSheet({ juice: j, visible, selection: sel, onChange, on
             <View style={[styles.card, styles.rowBetween, { paddingVertical: 8, paddingHorizontal: 12 }]}>
               <Text style={styles.body}>
                 {sel.units} {j.unit.toLowerCase()}
-                {sel.units === j.defaultUnits && <Text style={styles.muted}> (included)</Text>}
+                {sel.units === included && <Text style={styles.muted}> (included in {SIZES[sel.size].name})</Text>}
               </Text>
               <View style={styles.stepper}>
                 <Pressable
@@ -118,20 +139,21 @@ export function CustomizeSheet({ juice: j, visible, selection: sel, onChange, on
               </View>
             </View>
             <Text style={[styles.disc, { marginTop: 6 }]}>
-              Up to {max}. Each extra adds {rs(30)}.
+              Up to {max}. Each extra adds {rs(PRICE_PER_UNIT)}.
             </Text>
 
             <Text style={styles.h3}>Size</Text>
             <View style={styles.optRow}>
               {SIZES.map((z, i) => {
-                const sub = z.priceDelta ? `${z.priceDelta > 0 ? '+' : '−'}${rs(Math.abs(z.priceDelta))}` : 'Base';
+                const price = z.priceDelta ? `${z.priceDelta > 0 ? '+' : '−'}${rs(Math.abs(z.priceDelta))}` : 'Base';
+                const sub = `${z.ml} ml · ${price}`;
                 return (
                   <Opt
                     key={z.name}
                     label={z.name}
                     sub={sub}
                     on={sel.size === i}
-                    onPress={() => set({ size: i })}
+                    onPress={() => onChange(changeSize(j, sel, i))}
                     a11y={`${z.name}, ${sub}`}
                   />
                 );
@@ -186,9 +208,9 @@ export function CustomizeSheet({ juice: j, visible, selection: sel, onChange, on
             <Pressable
               onPress={onAdd}
               accessibilityRole="button"
-              accessibilityLabel={`Add to cart, ${rs(n.price)}`}
+              accessibilityLabel={`${actionLabel}, ${rs(n.price)}`}
               style={({ pressed }) => [styles.btn, pressed && { opacity: 0.85 }]}>
-              <Text style={styles.btnText}>Add to cart</Text>
+              <Text style={styles.btnText}>{actionLabel}</Text>
               <Text style={styles.btnText}>{rs(n.price)}</Text>
             </Pressable>
           </View>

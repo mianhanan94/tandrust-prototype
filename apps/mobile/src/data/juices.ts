@@ -2,6 +2,7 @@
 // only this file changes when Supabase is added (brief 002).
 
 import { type Query, useSampleQuery } from './stores';
+import { calc, defaultSelection } from './customize';
 import { getNearbyStores } from './stores';
 import { JUICES, STORES, matchesGoal, type Goal, type Juice, type LocationKey, type Store } from './tandrust';
 
@@ -27,6 +28,17 @@ export function getHomeJuices(location: LocationKey, goal: Goal, query: string):
     if (storeName === undefined || !matchesGoal(j, goal)) return false;
     return !q || j.name.toLowerCase().includes(q) || storeName.includes(q);
   });
+}
+
+/**
+ * The number a Home card shows, chosen by the goal chip so customers can compare
+ * without opening each drink (review 2026-12-13). Default recipe, Medium.
+ */
+export function goalBadge(j: Juice, goal: Goal): string {
+  const n = calc(j, defaultSelection(j));
+  if (goal === 'sugar') return `${n.totalSugar} g sugar`;
+  if (goal === 'protein') return `${n.protein} g protein`;
+  return `${n.kcal} kcal`;
 }
 
 export function useJuice(id: string): Query<JuiceDetail | null> {

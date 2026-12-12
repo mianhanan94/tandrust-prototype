@@ -15,7 +15,7 @@ import { Glass, Icon } from '@/components/tandrust/icons';
 import { LocationHeader } from '@/components/tandrust/location-header';
 import { ViewCartBar } from '@/components/tandrust/view-cart-bar';
 import { C, F } from '@/theme';
-import { getHomeJuices } from '@/data/juices';
+import { getHomeJuices, goalBadge } from '@/data/juices';
 import { GOALS, rs, storeById, storesNear, type Goal, type Juice } from '@/data/tandrust';
 import { useAppState } from '@/state/app-state';
 
@@ -129,7 +129,7 @@ export default function HomeScreen() {
               {list.length ? (
                 <View style={styles.grid}>
                   {list.map((j) => (
-                    <JuiceCard key={j.id} juice={j} width={cardW} />
+                    <JuiceCard key={j.id} juice={j} width={cardW} goal={goal} />
                   ))}
                 </View>
               ) : (
@@ -144,14 +144,15 @@ export default function HomeScreen() {
   );
 }
 
-function JuiceCard({ juice: j, width }: { juice: Juice; width: number }) {
+function JuiceCard({ juice: j, width, goal }: { juice: Juice; width: number; goal: Goal }) {
+  const badge = goalBadge(j, goal);
   const store = storeById(j.store);
   const closed = store.status === 'closed';
   return (
     <Pressable
       onPress={() => router.push({ pathname: '/juice/[id]', params: { id: String(j.id) } })}
       accessibilityRole="button"
-      accessibilityLabel={`${j.name}, ${store.name}, ${rs(j.price)}, ${j.kcal} kcal`}
+      accessibilityLabel={`${j.name}, ${store.name}, ${rs(j.price)}, ${badge}`}
       style={({ pressed }) => [styles.card, { width, opacity: closed ? 0.55 : pressed ? 0.85 : 1 }]}>
       <View style={[styles.tile, { backgroundColor: j.color + '30' }]}>
         <Glass color={j.color} size={96 * 0.8} />
@@ -161,7 +162,7 @@ function JuiceCard({ juice: j, width }: { juice: Juice; width: number }) {
       <View style={[styles.rowBetween, { marginTop: 6 }]}>
         <Text style={styles.price}>{rs(j.price)}</Text>
         <View style={styles.tagG}>
-          <Text style={styles.tagGText}>{j.kcal} kcal</Text>
+          <Text style={styles.tagGText}>{badge}</Text>
         </View>
       </View>
     </Pressable>

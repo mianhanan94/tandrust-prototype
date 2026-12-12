@@ -70,6 +70,8 @@ type AppState = {
   /** Changes a line's quantity by delta; a line that drops below 1 is removed. */
   changeQty: (index: number, delta: number) => void;
   removeLine: (index: number) => void;
+  /** Replaces one line, keeping its quantity (Edit choices in the cart). */
+  updateLine: (index: number, item: CartItem) => void;
   /** Signed-in customer, or null for a guest (login is asked only at checkout, D-034). */
   user: User | null;
   logIn: (user: User) => void;
@@ -182,6 +184,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
           c.flatMap((it, i) => (i !== index ? [it] : it.qty + delta < 1 ? [] : [{ ...it, qty: it.qty + delta }])),
         ),
       removeLine: (index) => setCart((c) => c.filter((_, i) => i !== index)),
+      updateLine: (index, item) => setCart((c) => c.map((it, i) => (i === index ? { ...item, qty: it.qty } : it))),
       user,
       logIn: setUser,
       logOut: () => setUser(null),

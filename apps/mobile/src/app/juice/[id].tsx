@@ -10,7 +10,7 @@ import { EmptyState, ErrorState, SkeletonRows } from '@/components/tandrust/quer
 import { Tag } from '@/components/tandrust/store-tags';
 import { C, F } from '@/theme';
 import { useJuice } from '@/data/juices';
-import { calc, defaultSelection, ticketLine, type Selection, type Totals } from '@/data/customize';
+import { SIZES, calc, defaultSelection, ticketLine, type Selection, type Totals } from '@/data/customize';
 import { DISCLAIMER, STORES, SUGAR_NOTE, rs, type Juice } from '@/data/tandrust';
 import { useAppState, type CartItem } from '@/state/app-state';
 
@@ -129,6 +129,16 @@ export default function JuiceScreen() {
             </Text>
           </Pressable>
 
+          {/* Serving size and the allergens a customer must see before anything else. */}
+          <View style={styles.facts}>
+            <Text style={styles.factText}>
+              {SIZES[selection.size].name} · {SIZES[selection.size].ml} ml
+            </Text>
+            {j.allergens.map((a) => (
+              <Tag key={a} label={`Contains ${a.toLowerCase()}`} />
+            ))}
+          </View>
+
           {s.status === 'busy' && <Notice text="This store is busy. Orders may take longer." tint />}
           {closed && <Notice text="Closed now. Opens at 11 am." />}
 
@@ -164,6 +174,19 @@ export default function JuiceScreen() {
       </ScrollView>
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + 12 }]}>
+        {!closed && (
+          // The whole cost before the customer commits (review 2026-12-13).
+          <Text
+            style={styles.costLine}
+            accessibilityLabel={`Delivery ${rs(s.fee)}. Minimum order ${rs(s.min)}${
+              n.price < s.min ? `. Add ${rs(s.min - n.price)} more to order this alone` : ''
+            }`}>
+            Delivery {rs(s.fee)} · Minimum order {rs(s.min)}
+            {n.price < s.min ? (
+              <Text style={{ color: C.primary }}> · add {rs(s.min - n.price)} more to order this alone</Text>
+            ) : null}
+          </Text>
+        )}
         <Pressable
           disabled={closed}
           onPress={openSheet}
@@ -348,6 +371,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 18,
   },
+  facts: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginBottom: 4 },
+  factText: { fontFamily: F.bodyBold, fontSize: 13, color: C.ink },
+  costLine: { fontFamily: F.bodyBold, fontSize: 12, color: C.muted, textAlign: 'center', marginBottom: 8 },
   btnOff: { backgroundColor: C.line },
   btnText: { fontFamily: F.head, fontSize: 15, color: C.onPrimary },
 });

@@ -1,12 +1,15 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { CustomizeSheet } from '@/components/tandrust/customize-sheet';
 import { Icon } from '@/components/tandrust/icons';
 import { C, F } from '@/theme';
 import { byoLine } from '@/data/byo';
+import { calc, defaultSelection, ticketLine, type Selection } from '@/data/customize';
 import { deliversTo } from '@/data/stores';
-import { JUICES, LOCATIONS, STORES, rs } from '@/data/tandrust';
+import { JUICES, LOCATIONS, STORES, rs, type Juice } from '@/data/tandrust';
 import { useAppState, type CartItem } from '@/state/app-state';
 
 const PAD = 18;
@@ -14,9 +17,43 @@ const PAD = 18;
 const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
 export default function CartScreen() {
-  const { cart, cartSubtotal: sub, cartStoreId, changeQty, removeLine, user, location, setLocationSheetOpen } =
-    useAppState();
+  const {
+    cart,
+    cartSubtotal: sub,
+    cartStoreId,
+    changeQty,
+    removeLine,
+    updateLine,
+    user,
+    location,
+    setLocationSheetOpen,
+    showToast,
+  } = useAppState();
   const insets = useSafeAreaInsets();
+  // The cart line being edited in the Customize sheet (review 2026-12-13, brief 005).
+  const [editing, setEditing] = useState<{ index: number; juice: Juice; selection: Selection } | null>(null);
+
+  const startEdit = (index: number, item: CartItem) => {
+    if (item.kind !== 'menu') return;
+    const juice = JUICES.find((j) => j.id === item.juiceId);
+    if (juice) setEditing({ index, juice, selection: item.selection });
+  };
+
+  const saveEdit = () => {
+    if (!editing) return;
+    const { index, juice, selection } = editing;
+    updateLine(index, {
+      kind: 'menu',
+      juiceId: juice.id,
+      storeId: juice.store,
+      qty: 1, // updateLine keeps the line's own quantity
+      price: calc(juice, selection).price,
+      line: ticketLine(juice, selection),
+      selection,
+    });
+    setEditing(null);
+    showToast('Cart updated');
+  };
   const store = STORES.find((s) => s.id === cartStoreId);
 
   const topBar = (
@@ -104,6 +141,7 @@ export default function CartScreen() {
             onLess={() => changeQty(index, -1)}
             onMore={() => changeQty(index, 1)}
             onRemove={() => removeLine(index)}
+            onEdit={item.kind === 'menu' ? () => startEdit(index, item) : undefined}
           />
         )}
         ListHeaderComponent={
@@ -127,6 +165,19 @@ export default function CartScreen() {
           <Text style={[styles.btnText, blocked && { color: C.muted }]}>Checkout · {rs(total)}</Text>
         </Pressable>
       </View>
+
+      {editing && (
+        <CustomizeSheet
+          juice={editing.juice}
+          visible
+          selection={editing.selection}
+          onChange={(selection) => setEditing({ ...editing, selection })}
+          onReset={() => setEditing({ ...editing, selection: defaultSelection(editing.juice) })}
+          onClose={() => setEditing(null)}
+          onAdd={saveEdit}
+          actionLabel="Save changes"
+        />
+      )}
     </SafeAreaView>
   );
 }
@@ -136,11 +187,14 @@ function CartLine({
   onLess,
   onMore,
   onRemove,
+  onEdit,
 }: {
   item: CartItem;
   onLess: () => void;
   onMore: () => void;
   onRemove: () => void;
+  /** Only for menu juices; build-your-own blends are not editable here yet. */
+  onEdit?: () => void;
 }) {
   const juice = item.kind === 'menu' ? JUICES.find((j) => j.id === item.juiceId) : undefined;
   const name = item.kind === 'custom' ? 'Custom juice' : (juice?.name ?? 'Juice');
@@ -170,6 +224,15 @@ function CartLine({
           <Icon name="trash" size={18} color={C.primary} />
           <Text style={styles.removeText}>Remove</Text>
         </Pressable>
+        {onEdit && (
+          <Pressable
+            style={styles.remove}
+            onPress={onEdit}
+            accessibilityRole="button"
+            accessibilityLabel={`Edit choices for ${name}`}>
+            <Text style={styles.removeText}>Edit choices</Text>
+          </Pressable>
+        )}
         <View style={styles.stepper}>
           <Pressable
             style={styles.stp}

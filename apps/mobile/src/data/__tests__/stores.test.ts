@@ -1,4 +1,4 @@
-import { getHomeJuices, getJuice } from '../juices';
+import { getHomeJuices, getJuice, goalBadge } from '../juices';
 import { deliversTo, getNearbyStores, getStoreMenu } from '../stores';
 import { matchesGoal, JUICES } from '../tandrust';
 
@@ -55,6 +55,18 @@ describe('getHomeJuices', () => {
 
   it('combines the goal chip with the search', () => {
     expect(names('gulberg', 'cal', 'green glass')).toEqual(['Green Detox']);
+  });
+});
+
+describe('goalBadge', () => {
+  const banana = JUICES[0];
+  it.each([
+    ['', '390 kcal'],
+    ['cal', '390 kcal'],
+    ['sugar', '48 g sugar'],
+    ['protein', '10 g protein'],
+  ] as const)('goal "%s" shows %s', (goal, text) => {
+    expect(goalBadge(banana, goal)).toBe(text);
   });
 });
 
