@@ -74,7 +74,7 @@ export default function JuiceScreen() {
   const closed = s.status === 'closed';
 
   const openSheet = () => {
-    setSel(defaultSelection(j));
+    setSel(selection);
     setSheetOpen(true);
   };
   const added = () => {
@@ -181,6 +181,7 @@ export default function JuiceScreen() {
         visible={sheetOpen}
         selection={selection}
         onChange={setSel}
+        onReset={() => setSel(defaultSelection(j))}
         onClose={() => setSheetOpen(false)}
         onAdd={onAdd}
       />

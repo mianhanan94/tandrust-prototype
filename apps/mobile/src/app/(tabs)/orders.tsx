@@ -8,7 +8,8 @@ import { EmptyState } from '@/components/tandrust/query-states';
 import { Tag } from '@/components/tandrust/store-tags';
 import { C, F } from '@/theme';
 import { DELIVERED, STAGES, reorderLines } from '@/data/orders';
-import { STORES, rs } from '@/data/tandrust';
+import { deliversTo } from '@/data/stores';
+import { LOCATIONS, STORES, rs } from '@/data/tandrust';
 import { useAppState, type Order } from '@/state/app-state';
 
 const PAD = 18;
@@ -18,7 +19,7 @@ const track = (o: Order) => router.push({ pathname: '/order/[id]', params: { id:
 const isActive = (o: Order) => !o.cancelled && o.stage < DELIVERED;
 
 export default function OrdersScreen() {
-  const { user, orders, cart, setCartLines } = useAppState();
+  const { user, orders, cart, setCartLines, location, setLocationSheetOpen } = useAppState();
 
   if (!user) {
     return (
@@ -32,6 +33,18 @@ export default function OrdersScreen() {
   const active = orders.filter(isActive);
 
   const reorder = (o: Order) => {
+    // Review finding 2026-12-13: reorder must not fill a cart the store cannot deliver.
+    if (!deliversTo(o.storeId, location)) {
+      Alert.alert(
+        'Cannot reorder here',
+        `${storeName(o.storeId)} does not deliver to ${LOCATIONS[location].name}. Change your location to reorder.`,
+        [
+          { text: 'OK', style: 'cancel' },
+          { text: 'Change location', onPress: () => setLocationSheetOpen(true) },
+        ],
+      );
+      return;
+    }
     const { lines, missing, priceChanged } = reorderLines(o.items);
     const go = () => {
       setCartLines(lines);

@@ -7,6 +7,7 @@ import {
   SIZES,
   SUGAR_LEVELS,
   calc,
+  defaultSelection,
   ticketLine,
   unitBounds,
   type ExtraId,
@@ -21,16 +22,22 @@ type Props = {
   visible: boolean;
   selection: Selection;
   onChange: (sel: Selection) => void;
+  /** Back to the juice's default recipe (brief 009). */
+  onReset: () => void;
   onClose: () => void;
   onAdd: () => void;
 };
 
 // Bottom sheet opened from the juice detail screen (prototype custSheet).
-export function CustomizeSheet({ juice: j, visible, selection: sel, onChange, onClose, onAdd }: Props) {
+export function CustomizeSheet({ juice: j, visible, selection: sel, onChange, onReset, onClose, onAdd }: Props) {
   const insets = useSafeAreaInsets();
   const n = calc(j, sel);
   const { min, max } = unitBounds(j);
   const set = (patch: Partial<Selection>) => onChange({ ...sel, ...patch });
+  const d = defaultSelection(j);
+  const changed =
+    sel.sugar !== d.sugar || sel.size !== d.size || sel.units !== d.units || sel.extras.length > 0;
+  const sweetAddOn = sel.extras.some((id) => EXTRAS.find((e) => e.id === id)!.addedSugar > 0);
   const toggleExtra = (id: ExtraId) =>
     set({ extras: sel.extras.includes(id) ? sel.extras.filter((x) => x !== id) : [...sel.extras, id] });
 
@@ -41,13 +48,24 @@ export function CustomizeSheet({ juice: j, visible, selection: sel, onChange, on
           <View style={styles.grab} />
           <View style={styles.rowBetween}>
             <Text style={styles.title}>{j.name}</Text>
-            <Pressable
-              style={[styles.round, { backgroundColor: C.tint }]}
-              onPress={onClose}
-              accessibilityRole="button"
-              accessibilityLabel="Close">
-              <Icon name="close" color={C.ink} />
-            </Pressable>
+            <View style={styles.row}>
+              {changed && (
+                <Pressable
+                  style={styles.reset}
+                  onPress={onReset}
+                  accessibilityRole="button"
+                  accessibilityLabel="Reset to default">
+                  <Text style={styles.resetText}>Reset</Text>
+                </Pressable>
+              )}
+              <Pressable
+                style={[styles.round, { backgroundColor: C.tint }]}
+                onPress={onClose}
+                accessibilityRole="button"
+                accessibilityLabel="Close">
+                <Icon name="close" color={C.ink} />
+              </Pressable>
+            </View>
           </View>
 
           <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 8 }}>
@@ -64,6 +82,12 @@ export function CustomizeSheet({ juice: j, visible, selection: sel, onChange, on
                 />
               ))}
             </View>
+
+            <Text style={[styles.disc, { marginTop: 6 }]}>
+              {sel.sugar === 0 && sweetAddOn
+                ? 'No table sugar. Honey is still added sugar, so the drink is not sugar free.'
+                : 'No sugar means no added sugar. Fruit and milk still have natural sugar.'}
+            </Text>
 
             <Text style={styles.h3}>{j.unit}</Text>
             <View style={[styles.card, styles.rowBetween, { paddingVertical: 8, paddingHorizontal: 12 }]}>
@@ -141,16 +165,24 @@ export function CustomizeSheet({ juice: j, visible, selection: sel, onChange, on
                 <Text style={{ fontFamily: F.bodyBold }}>Your order: </Text>
                 {ticketLine(j, sel)}
               </Text>
-              <Text style={[styles.muted, { marginTop: 4 }]}>
-                ~{n.kcal} kcal · ~{n.totalSugar} g total sugar (~{n.addedSugar} g added) · ~{n.protein} g protein
-              </Text>
             </View>
             <Text style={[styles.disc, { marginTop: 8 }]}>
               {SUGAR_NOTE} {DISCLAIMER}
             </Text>
           </ScrollView>
 
-          <View style={{ paddingTop: 12, paddingBottom: insets.bottom + 12 }}>
+          <View style={{ paddingTop: 10, paddingBottom: insets.bottom + 12 }}>
+            {/* Live nutrition stays in view while choices change (brief 009, review finding 2026-12-13). */}
+            <View
+              style={styles.strip}
+              accessible
+              accessibilityLiveRegion="polite"
+              accessibilityLabel={`About ${n.kcal} kcal, ${n.totalSugar} grams total sugar of which ${n.addedSugar} grams added, ${n.protein} grams protein`}>
+              <Stat value={`~${n.kcal}`} label="kcal" />
+              <Stat value={`~${n.totalSugar} g`} label="total sugar" />
+              <Stat value={`~${n.addedSugar} g`} label="added sugar" />
+              <Stat value={`~${n.protein} g`} label="protein" />
+            </View>
             <Pressable
               onPress={onAdd}
               accessibilityRole="button"
@@ -163,6 +195,15 @@ export function CustomizeSheet({ juice: j, visible, selection: sel, onChange, on
         </Pressable>
       </Pressable>
     </Modal>
+  );
+}
+
+function Stat({ value, label }: { value: string; label: string }) {
+  return (
+    <View style={styles.stat}>
+      <Text style={styles.statValue}>{value}</Text>
+      <Text style={styles.statLabel}>{label}</Text>
+    </View>
   );
 }
 
@@ -227,6 +268,20 @@ const styles = StyleSheet.create({
   optOn: { backgroundColor: C.primary, borderColor: C.primary },
   optText: { fontFamily: F.bodyBold, fontSize: 13, color: C.ink, textAlign: 'center' },
   optSub: { fontFamily: F.body, fontSize: 11, color: C.muted },
+  reset: { minHeight: 44, paddingHorizontal: 12, justifyContent: 'center' },
+  resetText: { fontFamily: F.bodyBold, fontSize: 13, color: C.primary },
+  strip: { flexDirection: 'row', gap: 6, marginBottom: 10 },
+  stat: {
+    flex: 1,
+    paddingVertical: 6,
+    alignItems: 'center',
+    backgroundColor: C.card,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: C.line,
+  },
+  statValue: { fontFamily: F.head, fontSize: 14, color: C.ink },
+  statLabel: { fontFamily: F.body, fontSize: 10, color: C.muted },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   stp: {
     width: 44,

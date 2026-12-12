@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Field } from '@/components/tandrust/field';
 import { Icon } from '@/components/tandrust/icons';
 import { C, F } from '@/theme';
+import { deliversTo } from '@/data/stores';
 import { LOCATIONS, STORES, rs } from '@/data/tandrust';
 import { useAppState, type UnavailablePolicy } from '@/state/app-state';
 
@@ -23,7 +24,7 @@ const isPkMobile = (v: string) => /^(03\d{9}|\+923\d{9})$/.test(v.replace(/[\s-]
 const goBack = () => (router.canGoBack() ? router.back() : router.replace('/cart'));
 
 export default function CheckoutScreen() {
-  const { cart, cartSubtotal: sub, cartStoreId, user, location, placeOrder } = useAppState();
+  const { cart, cartSubtotal: sub, cartStoreId, user, location, placeOrder, setLocationSheetOpen } = useAppState();
   const store = STORES.find((s) => s.id === cartStoreId);
 
   const [address, setAddress] = useState(`House 12, Street 4, ${LOCATIONS[location].name}`);
@@ -66,6 +67,7 @@ export default function CheckoutScreen() {
   }
 
   const total = sub + store.fee;
+  const outOfArea = !deliversTo(store.id, location);
   const errors = {
     address: address.trim().length >= 10 ? undefined : 'Enter your full address (house, street, area).',
     phone: isPkMobile(phone) ? undefined : 'Enter a mobile number like 0300 1234567.',
@@ -73,7 +75,7 @@ export default function CheckoutScreen() {
 
   const place = () => {
     setTried(true);
-    if (errors.address || errors.phone) return;
+    if (errors.address || errors.phone || outOfArea) return;
     const order = placeOrder({ address: address.trim(), phone: phone.trim(), note: note.trim(), unavailablePolicy: policy }, store.fee);
     if (!order) return;
     // Home stays underneath, so Back from tracking goes home, not to checkout.
@@ -166,12 +168,25 @@ export default function CheckoutScreen() {
         </ScrollView>
 
         <View style={styles.bottom}>
+          {outOfArea && (
+            <Pressable
+              style={styles.notice}
+              onPress={() => setLocationSheetOpen(true)}
+              accessibilityRole="button"
+              accessibilityLabel={`${store.name} does not deliver to ${LOCATIONS[location].name}. Change location`}>
+              <Text style={styles.noticeText}>
+                {store.name} does not deliver to {LOCATIONS[location].name}. Change your location to place this order.
+              </Text>
+            </Pressable>
+          )}
           <Pressable
-            style={({ pressed }) => [styles.btn, pressed && { opacity: 0.85 }]}
+            disabled={outOfArea}
+            style={({ pressed }) => [styles.btn, outOfArea && styles.btnOff, pressed && { opacity: 0.85 }]}
             onPress={place}
             accessibilityRole="button"
+            accessibilityState={{ disabled: outOfArea }}
             accessibilityLabel={`Place order, pay ${rs(total)} on delivery`}>
-            <Text style={styles.btnText}>Place order · {rs(total)}</Text>
+            <Text style={[styles.btnText, outOfArea && { color: C.muted }]}>Place order · {rs(total)}</Text>
           </Pressable>
         </View>
       </KeyboardAvoidingView>
@@ -238,4 +253,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
   },
   btnText: { fontFamily: F.head, fontSize: 15, color: C.onPrimary },
+  btnOff: { backgroundColor: C.line },
+  notice: { padding: 12, marginBottom: 10, borderRadius: 14, backgroundColor: C.tint },
+  noticeText: { fontFamily: F.bodyBold, fontSize: 13, color: C.ink },
 });

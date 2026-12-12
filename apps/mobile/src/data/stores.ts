@@ -29,6 +29,12 @@ export function getNearbyStores(location: LocationKey, query = ''): NearbyStore[
     .sort((a, b) => a.distanceKm - b.distanceKm);
 }
 
+/** True when the store's delivery radius covers the location (D-027). */
+export function deliversTo(storeId: StoreId, location: LocationKey): boolean {
+  const store = STORES.find((s) => s.id === storeId);
+  return !!store && LOCATIONS[location].distance[storeId] <= store.radius;
+}
+
 const isStoreId = (id: string): id is StoreId => STORES.some((s) => s.id === id);
 
 /** A store and its menu, or null when the id is unknown. */

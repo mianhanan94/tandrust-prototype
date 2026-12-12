@@ -1,5 +1,5 @@
-import { getJuice } from '../juices';
-import { getNearbyStores, getStoreMenu } from '../stores';
+import { getHomeJuices, getJuice } from '../juices';
+import { deliversTo, getNearbyStores, getStoreMenu } from '../stores';
 import { matchesGoal, JUICES } from '../tandrust';
 
 const ids = (xs: { id: string }[]) => xs.map((x) => x.id);
@@ -22,6 +22,39 @@ describe('getNearbyStores (delivery radius, D-027)', () => {
     expect(ids(getNearbyStores('gulberg', 'mango cart'))).toEqual(['m1']);
     expect(ids(getNearbyStores('gulberg', 'orange'))).toEqual(['m1', 'f1']);
     expect(getNearbyStores('gulberg', 'pizza')).toEqual([]);
+  });
+});
+
+describe('deliversTo (used by reorder, cart and checkout)', () => {
+  it.each([
+    ['g1', 'gulberg', true], // 1.2 km, radius 5
+    ['g1', 'dha', false], // 6.5 km
+    ['f1', 'dha', false], // 5.2 km, radius 4.5
+    ['s4', 'dha', true],
+    ['g1', 'out', false], // Raiwind Road
+  ] as const)('%s to %s is %s', (store, loc, expected) => {
+    expect(deliversTo(store, loc)).toBe(expected);
+  });
+});
+
+describe('getHomeJuices', () => {
+  const names = (...a: Parameters<typeof getHomeJuices>) => getHomeJuices(...a).map((j) => j.name);
+
+  it('finds juices by store name (review finding 2026-12-13)', () => {
+    expect(names('gulberg', '', 'Green Glass')).toEqual(['Banana Milk Shake', 'Green Detox', 'Date and Almond Shake']);
+  });
+
+  it('still finds juices by juice name', () => {
+    expect(names('gulberg', '', 'orange')).toEqual(['Fresh Orange Juice', 'Carrot Orange Blend']);
+  });
+
+  it('never shows juices from stores that do not deliver to the location', () => {
+    expect(names('out', '', '')).toEqual([]);
+    expect(names('dha', '', 'Green Glass')).toEqual([]);
+  });
+
+  it('combines the goal chip with the search', () => {
+    expect(names('gulberg', 'cal', 'green glass')).toEqual(['Green Detox']);
   });
 });
 

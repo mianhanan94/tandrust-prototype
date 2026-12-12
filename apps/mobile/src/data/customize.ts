@@ -83,10 +83,15 @@ export function calc(j: Juice, sel: Selection): Totals {
 /** Plain-English line the store sees on the order. */
 export function ticketLine(j: Juice, sel: Selection): string {
   const sugar = SUGAR_LEVELS[sel.sugar].name;
-  const extras = sel.extras.map((id) => EXTRAS.find((x) => x.id === id)!.name.toLowerCase());
+  const extras = sel.extras.map((id) => EXTRAS.find((x) => x.id === id)!);
+  // The sugar level is table sugar only. With honey the drink still has added sugar,
+  // so the ticket must not say "No sugar" (D-033).
+  const sweetAddOn = extras.some((e) => e.addedSugar > 0);
+  const sugarText = sugar !== 'No sugar' ? `${sugar} sugar` : sweetAddOn ? 'No table sugar' : 'No sugar';
+  const names = extras.map((e) => e.name.toLowerCase());
   return (
-    `${j.name} (${SIZES[sel.size].name}), ${sugar === 'No sugar' ? sugar : sugar + ' sugar'}, ` +
+    `${j.name} (${SIZES[sel.size].name}), ${sugarText}, ` +
     `${sel.units} ${j.unit.toLowerCase()}` +
-    (extras.length ? `, with ${extras.join(' and ')}` : '')
+    (names.length ? `, with ${names.join(' and ')}` : '')
   );
 }

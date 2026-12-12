@@ -15,16 +15,8 @@ import { Glass, Icon } from '@/components/tandrust/icons';
 import { LocationHeader } from '@/components/tandrust/location-header';
 import { ViewCartBar } from '@/components/tandrust/view-cart-bar';
 import { C, F } from '@/theme';
-import {
-  GOALS,
-  JUICES,
-  matchesGoal,
-  rs,
-  storeById,
-  storesNear,
-  type Goal,
-  type Juice,
-} from '@/data/tandrust';
+import { getHomeJuices } from '@/data/juices';
+import { GOALS, rs, storeById, storesNear, type Goal, type Juice } from '@/data/tandrust';
 import { useAppState } from '@/state/app-state';
 
 const PAD = 18;
@@ -37,12 +29,7 @@ export default function HomeScreen() {
   const [goal, setGoal] = useState<Goal>('');
 
   const nearIds = storesNear(location).map((s) => s.id);
-  const list = JUICES.filter(
-    (j) =>
-      nearIds.includes(j.store) &&
-      matchesGoal(j, goal) &&
-      j.name.toLowerCase().includes(query.trim().toLowerCase()),
-  );
+  const list = getHomeJuices(location, goal, query);
 
   const slideW = (width - PAD * 2) * 0.82;
   const cardW = (width - PAD * 2 - GAP) / 2;
@@ -56,7 +43,7 @@ export default function HomeScreen() {
           onChangeText={setQuery}
           placeholder="Search juices or stores"
           placeholderTextColor={C.muted}
-          accessibilityLabel="Search juices"
+          accessibilityLabel="Search juices or stores"
           style={styles.searchInput}
           returnKeyType="search"
           clearButtonMode="while-editing"

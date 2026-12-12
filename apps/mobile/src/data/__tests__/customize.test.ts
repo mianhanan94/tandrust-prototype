@@ -64,6 +64,17 @@ describe('ticketLine', () => {
     expect(ticketLine(ORANGE, defaultSelection(ORANGE))).toBe('Fresh Orange Juice (Medium), No sugar, 3 oranges');
   });
 
+  it('does not write "No sugar" when honey is added (review finding 2026-12-13, D-033)', () => {
+    const sel: Selection = { ...defaultSelection(BANANA_SHAKE), sugar: 0, extras: ['honey'] };
+    expect(ticketLine(BANANA_SHAKE, sel)).toBe('Banana Milk Shake (Medium), No table sugar, 2 bananas, with honey (1 tsp)');
+    expect(calc(BANANA_SHAKE, sel).addedSugar).toBe(6);
+  });
+
+  it('keeps "No sugar" when nothing sweet is added', () => {
+    const sel: Selection = { ...defaultSelection(BANANA_SHAKE), sugar: 0, extras: ['chia'] };
+    expect(ticketLine(BANANA_SHAKE, sel)).toBe('Banana Milk Shake (Medium), No sugar, 2 bananas, with chia seeds');
+  });
+
   it('names the sugar level and add-ons', () => {
     const sel: Selection = { sugar: 1, size: 2, units: 3, extras: ['chia', 'honey'] };
     expect(ticketLine(BANANA_SHAKE, sel)).toBe(

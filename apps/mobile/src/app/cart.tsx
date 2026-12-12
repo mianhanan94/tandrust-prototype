@@ -5,7 +5,8 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Icon } from '@/components/tandrust/icons';
 import { C, F } from '@/theme';
 import { byoLine } from '@/data/byo';
-import { JUICES, STORES, rs } from '@/data/tandrust';
+import { deliversTo } from '@/data/stores';
+import { JUICES, LOCATIONS, STORES, rs } from '@/data/tandrust';
 import { useAppState, type CartItem } from '@/state/app-state';
 
 const PAD = 18;
@@ -13,7 +14,8 @@ const PAD = 18;
 const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
 export default function CartScreen() {
-  const { cart, cartSubtotal: sub, cartStoreId, changeQty, removeLine, user } = useAppState();
+  const { cart, cartSubtotal: sub, cartStoreId, changeQty, removeLine, user, location, setLocationSheetOpen } =
+    useAppState();
   const insets = useSafeAreaInsets();
   const store = STORES.find((s) => s.id === cartStoreId);
 
@@ -49,6 +51,8 @@ export default function CartScreen() {
 
   const total = sub + store.fee;
   const short = sub < store.min;
+  const outOfArea = !deliversTo(store.id, location);
+  const blocked = short || outOfArea;
 
   const footer = (
     <View>
@@ -61,6 +65,17 @@ export default function CartScreen() {
         </View>
         <Text style={[styles.disc, { marginTop: 6 }]}>Cash on delivery. No other fees.</Text>
       </View>
+      {outOfArea && (
+        <Pressable
+          style={[styles.card, styles.notice]}
+          onPress={() => setLocationSheetOpen(true)}
+          accessibilityRole="button"
+          accessibilityLabel={`${store.name} does not deliver to ${LOCATIONS[location].name}. Change location`}>
+          <Text style={styles.noticeText}>
+            {store.name} does not deliver to {LOCATIONS[location].name}. Change your location to check out.
+          </Text>
+        </Pressable>
+      )}
       {short && (
         <View style={[styles.card, styles.notice]}>
           <Text style={styles.noticeText}>
@@ -102,14 +117,14 @@ export default function CartScreen() {
       />
       <View style={[styles.bottom, { paddingBottom: insets.bottom + 12 }]}>
         <Pressable
-          disabled={short}
+          disabled={blocked}
           onPress={() =>
             user ? router.push('/checkout') : router.push({ pathname: '/login', params: { next: 'checkout' } })
           }
           accessibilityRole="button"
-          accessibilityState={{ disabled: short }}
-          style={({ pressed }) => [styles.btn, short && styles.btnOff, pressed && { opacity: 0.85 }]}>
-          <Text style={[styles.btnText, short && { color: C.muted }]}>Checkout · {rs(total)}</Text>
+          accessibilityState={{ disabled: blocked }}
+          style={({ pressed }) => [styles.btn, blocked && styles.btnOff, pressed && { opacity: 0.85 }]}>
+          <Text style={[styles.btnText, blocked && { color: C.muted }]}>Checkout · {rs(total)}</Text>
         </Pressable>
       </View>
     </SafeAreaView>
