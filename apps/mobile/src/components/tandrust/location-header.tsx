@@ -1,13 +1,26 @@
 import { router } from 'expo-router';
-import { type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { Alert, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { C, F } from '@/constants/tandrust';
 import { LOCATIONS, STORES, type LocationKey } from '@/data/tandrust';
 import { useAppState } from '@/state/app-state';
 
-import { Icon } from './icons';
+import { Icon, type IconName } from './icons';
+
+// Sample saved addresses for a signed-in customer, as in the prototype.
+const SAVED: { label: string; icon: IconName; key: LocationKey }[] = [
+  { label: 'Home', icon: 'home', key: 'gulberg' },
+  { label: 'Office', icon: 'store', key: 'johar' },
+];
 
 // "Deliver to" row + cart button shown at the top of the tab screens.
 export function LocationHeader({ children }: { children?: ReactNode }) {
@@ -37,8 +50,20 @@ export function LocationHeader({ children }: { children?: ReactNode }) {
 }
 
 // Round bag button with the item count. Used in headers on several screens.
+// The badge pops when the count goes up (prototype .popit), unless the phone asks for reduced motion.
 export function CartButton() {
   const { cartCount } = useAppState();
+  const reduceMotion = useReducedMotion();
+  const scale = useSharedValue(1);
+  const last = useRef(cartCount);
+  useEffect(() => {
+    if (cartCount > last.current && !reduceMotion) {
+      scale.value = withSequence(withTiming(1.15, { duration: 160 }), withTiming(1, { duration: 240 }));
+    }
+    last.current = cartCount;
+  }, [cartCount, reduceMotion, scale]);
+  const badgeStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+
   return (
     <Pressable
       style={styles.round}
@@ -47,9 +72,9 @@ export function CartButton() {
       onPress={() => router.push('/cart')}>
       <Icon name="bag" color={C.ink} />
       {cartCount > 0 && (
-        <View style={styles.badge}>
+        <Animated.View style={[styles.badge, badgeStyle]}>
           <Text style={styles.badgeText}>{cartCount}</Text>
-        </View>
+        </Animated.View>
       )}
     </Pressable>
   );
@@ -65,6 +90,8 @@ export function LocationSheet() {
     setLocationSheetOpen,
     cartStoreId,
     setCartLines,
+    user,
+    showToast,
   } = useAppState();
   const insets = useSafeAreaInsets();
   const onClose = () => setLocationSheetOpen(false);
@@ -74,7 +101,7 @@ export function LocationSheet() {
     onClose();
   };
   const pick = (k: LocationKey) => {
-    if (k === location) return apply(k);
+    if (k === location) return onClose();
     const store = STORES.find((s) => s.id === cartStoreId);
     // The cart's store must deliver to the new address, or the cart has to go (prototype locConfirmSheet).
     if (store && LOCATIONS[k].distance[store.id] > store.radius) {
@@ -89,6 +116,7 @@ export function LocationSheet() {
             onPress: () => {
               setCartLines([]);
               apply(k);
+              showToast('Location changed. Cart cleared.');
             },
           },
         ],
@@ -96,6 +124,16 @@ export function LocationSheet() {
       return;
     }
     apply(k);
+    if (store) showToast('Location changed. Your cart is kept.');
+  };
+  const pickCurrent = () => {
+    // Sample GPS result (prototype "allow").
+    if (location === 'gulberg') {
+      onClose();
+      showToast('Location found: Gulberg III, Lahore');
+      return;
+    }
+    pick('gulberg');
   };
 
   return (
@@ -109,7 +147,10 @@ export function LocationSheet() {
               Stores show only if your address is inside their delivery radius.
             </Text>
 
-            <Pressable style={[styles.card, styles.option]} onPress={() => pick('gulberg')}>
+            <Pressable
+              style={[styles.card, styles.option]}
+              onPress={pickCurrent}
+              accessibilityRole="button">
               <Icon name="pin" color={C.primary} />
               <Text style={[styles.bold, { color: C.primary }]}>Use my current location</Text>
             </Pressable>
@@ -123,6 +164,26 @@ export function LocationSheet() {
                 accessibilityLabel="Search area"
               />
             </View>
+
+            {user && (
+              <>
+                <Text style={[styles.muted, styles.bold, { marginVertical: 6 }]}>Saved addresses</Text>
+                {SAVED.map((a) => (
+                  <Pressable
+                    key={a.label}
+                    onPress={() => pick(a.key)}
+                    style={[styles.card, styles.option]}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${a.label}, ${LOCATIONS[a.key].name}`}>
+                    <Icon name={a.icon} color={C.ink} />
+                    <View>
+                      <Text style={styles.bold}>{a.label}</Text>
+                      <Text style={[styles.muted, { fontSize: 12 }]}>{LOCATIONS[a.key].name}</Text>
+                    </View>
+                  </Pressable>
+                ))}
+              </>
+            )}
 
             <Text style={[styles.muted, styles.bold, { marginVertical: 6 }]}>Areas (sample)</Text>
             {(Object.keys(LOCATIONS) as LocationKey[]).map((k) => (

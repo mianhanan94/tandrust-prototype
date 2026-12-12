@@ -9,12 +9,13 @@ import { useAppState } from '@/state/app-state';
 // First-launch screen (prototype "perm"). Sample only: "Allow" pretends GPS found
 // Gulberg III. The real app asks the phone for permission here (brief 012).
 export default function LocationPermissionScreen() {
-  const { setLocation, setLocationChosen, setLocationSheetOpen } = useAppState();
+  const { setLocation, setLocationChosen, setLocationSheetOpen, showToast } = useAppState();
 
   const allow = () => {
     setLocation('gulberg');
     setLocationChosen(true);
     router.replace('/');
+    showToast('Location found: Gulberg III, Lahore');
   };
 
   const enterMyself = () => {

@@ -84,7 +84,12 @@ type AppState = {
   rateOrder: (id: string, stars: number) => void;
   /** Replaces the cart with these lines (Reorder). */
   setCartLines: (items: CartItem[]) => void;
+  /** Short message shown at the top of the screen for a moment (prototype toast). */
+  toast: string;
+  showToast: (message: string) => void;
 };
+
+const TOAST_MS = 1800;
 
 // Sample past order, as in the prototype.
 const SAMPLE_ORDERS: Order[] = [
@@ -125,6 +130,13 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [user, setUser] = useState<User | null>(null);
   const [orders, setOrders] = useState<Order[]>(SAMPLE_ORDERS);
+  const [toast, setToast] = useState('');
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(''), TOAST_MS);
+    return () => clearTimeout(t);
+  }, [toast]);
   // Orders placed in this session move on by themselves, standing in for Supabase Realtime.
   const live = useRef(new Set<string>());
 
@@ -198,9 +210,11 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         updateOrder(id, (o) => (o.cancelled ? o : { ...o, stage: Math.min(DELIVERED, o.stage + 1) })),
       cancelOrder: (id) => updateOrder(id, (o) => (o.stage === 0 ? { ...o, cancelled: true } : o)),
       setCartLines: (items) => setCart(items),
+      toast,
+      showToast: setToast,
       rateOrder: (id, stars) => updateOrder(id, (o) => (o.stage === DELIVERED ? { ...o, rating: stars } : o)),
     };
-  }, [location, locationChosen, locationSheetOpen, cart, user, orders]);
+  }, [location, locationChosen, locationSheetOpen, cart, user, orders, toast]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

@@ -248,7 +248,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 18,
   },
-  btnSec: { backgroundColor: C.card, borderWidth: 1.5, borderColor: C.primary },
+  btnSec: { backgroundColor: C.tint },
   btnOff: { backgroundColor: C.line },
   btnText: { fontFamily: F.head, fontSize: 15, color: C.onPrimary },
 });

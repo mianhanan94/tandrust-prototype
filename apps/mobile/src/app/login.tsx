@@ -17,7 +17,7 @@ const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
 // Sample login (D-010: email + password, D-034: asked only at checkout). Nothing is sent to a server.
 export default function LoginScreen() {
   const { next } = useLocalSearchParams<{ next?: string }>();
-  const { logIn } = useAppState();
+  const { logIn, showToast } = useAppState();
   const [mode, setMode] = useState<Mode>('login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('ali@example.com');
@@ -35,6 +35,7 @@ export default function LoginScreen() {
     setTried(true);
     if (!valid) return;
     logIn({ name: mode === 'signup' ? name.trim() : 'Ali Raza', email: email.trim() });
+    showToast(mode === 'signup' ? 'Account created' : 'Logged in');
     if (next === 'checkout') router.replace('/checkout');
     else goBack();
   };

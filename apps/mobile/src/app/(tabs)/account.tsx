@@ -11,7 +11,7 @@ import { useAppState } from '@/state/app-state';
 const PAD = 18;
 
 export default function AccountScreen() {
-  const { user, logOut, setLocationSheetOpen } = useAppState();
+  const { user, logOut, setLocationSheetOpen, showToast } = useAppState();
 
   if (!user) {
     return (
@@ -31,6 +31,7 @@ export default function AccountScreen() {
         onPress: () => {
           logOut();
           router.navigate('/');
+          showToast('Logged out');
         },
       },
     ]);

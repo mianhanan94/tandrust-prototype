@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -41,14 +41,7 @@ export default function JuiceScreen() {
   const [tab, setTab] = useState<TabKey>('nutrition');
   const [sel, setSel] = useState<Selection | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
-  const [toast, setToast] = useState('');
-  const { addToCart, replaceCart, cartStoreId } = useAppState();
-
-  useEffect(() => {
-    if (!toast) return;
-    const t = setTimeout(() => setToast(''), 1800);
-    return () => clearTimeout(t);
-  }, [toast]);
+  const { addToCart, replaceCart, cartStoreId, showToast } = useAppState();
 
   if (q.status !== 'success' || q.data === null) {
     return (
@@ -86,7 +79,7 @@ export default function JuiceScreen() {
   };
   const added = () => {
     setSheetOpen(false);
-    setToast('Added to cart');
+    showToast('Added to cart');
   };
   const onAdd = () => {
     const item: CartItem = {
@@ -192,12 +185,6 @@ export default function JuiceScreen() {
         onAdd={onAdd}
       />
 
-      {toast ? (
-        <View style={[styles.toast, { top: insets.top + 8 }]} accessibilityLiveRegion="polite">
-          <Icon name="check" size={20} color={C.onPrimary} />
-          <Text style={styles.toastText}>{toast}</Text>
-        </View>
-      ) : null}
     </View>
   );
 }
@@ -362,16 +349,4 @@ const styles = StyleSheet.create({
   },
   btnOff: { backgroundColor: C.line },
   btnText: { fontFamily: F.head, fontSize: 15, color: C.onPrimary },
-  toast: {
-    position: 'absolute',
-    left: 20,
-    right: 20,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    padding: 14,
-    borderRadius: 14,
-    backgroundColor: C.ink,
-  },
-  toastText: { fontFamily: F.bodyBold, fontSize: 14, color: C.onPrimary },
 });

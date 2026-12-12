@@ -11,6 +11,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { LocationSheet } from '@/components/tandrust/location-header';
+import { Toast } from '@/components/tandrust/toast';
 import { C } from '@/constants/tandrust';
 import { AppStateProvider } from '@/state/app-state';
 
@@ -37,6 +38,7 @@ export default function RootLayout() {
       <StatusBar style="dark" />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg } }} />
       <LocationSheet />
+      <Toast />
     </AppStateProvider>
   );
 }

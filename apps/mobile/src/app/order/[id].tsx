@@ -29,7 +29,7 @@ const goHome = () => {
 
 export default function TrackScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { orders, advanceOrder, cancelOrder, rateOrder } = useAppState();
+  const { orders, advanceOrder, cancelOrder, rateOrder, showToast } = useAppState();
   const o = orders.find((x) => x.id === id);
   const store = o && STORES.find((s) => s.id === o.storeId);
 
@@ -64,7 +64,14 @@ export default function TrackScreen() {
   const confirmCancel = () =>
     Alert.alert('Cancel this order?', `${store.name} has not accepted it yet.`, [
       { text: 'Keep order', style: 'cancel' },
-      { text: 'Cancel order', style: 'destructive', onPress: () => cancelOrder(o.id) },
+      {
+        text: 'Cancel order',
+        style: 'destructive',
+        onPress: () => {
+          cancelOrder(o.id);
+          showToast('Order cancelled');
+        },
+      },
     ]);
 
   return (
